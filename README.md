@@ -122,6 +122,8 @@ The **Settings** tab is also where the rest of the one-off shop stuff lives: how
 many tables you have, how long the pairings stay up on the TV before it flips to
 the leaderboard, and the backup buttons.
 
+![Settings tab with the shop name filled in](docs/screenshots/settings.png)
+
 ### Where your files get saved
 
 By default, anything the app saves — the backup it makes at the end of each
@@ -167,12 +169,16 @@ screen:
 
 Leave the first window on the laptop. That is the one you type into.
 
+![The TV display showing round 2 pairings and the round clock](docs/screenshots/tv-pairings.png)
+
 ### 3. Pick the kind of night
 
 The app asks first: **1v1** or **2v2**. Click one.
 
 That choice is the whole setup. The app only shows you the tabs and settings that
 kind of night actually needs, so there is nothing extra to ignore.
+
+![The first screen, asking 1v1 or 2v2](docs/screenshots/splash.png)
 
 - **1v1** — the Riftbound page runs it, the app shows it. See below.
 - **2v2** — the Riftbound page pairs the team captains, the app shows the teams
@@ -214,11 +220,17 @@ of the event's address — `playriftbound.com/en-US/events/`**`11738028203011480
 and updates the TV by itself; **Refresh from Riftbound** on the Round tab checks
 right away.
 
+![Round tab on a 1v1 night, showing the pairings from the Riftbound page](docs/screenshots/round-1v1.png)
+
 The TV shows the new pairings for the first 8 minutes of each round, then the
 standings. In round 1 it keeps showing pairings, because the Riftbound page has no
 standings until round 1 is finished. Long lists scroll by themselves.
 
-You don't make teams and you don't type in any scores.
+![The TV on a 1v1 night, showing pairings by player name](docs/screenshots/tv-1v1.png)
+
+You don't make teams and you don't type in any scores. If you want the night in
+the stats, pick each player's legend on **Setup** and use **Finish & archive
+event** at the end; it saves the final standings from the Riftbound page.
 
 > **Nothing is ever sent to the Riftbound page.** The app only reads it, so you
 > cannot break your event from in here.
@@ -246,9 +258,14 @@ Pick **2v2** when the app asks.
    address) and click **Import signups** to bring in everyone, teammates
    included. A player you drop disappears from the Riftbound page's list, so this
    is the only time the teammates can be imported. People still on the waitlist
-   are left out. You can also add players by hand.
+   are left out. You can also add players by hand. Pick each player's legend from
+   the list beside their name if you want it in the stats.
+
+   ![Setup tab with the import box and the player list with legends](docs/screenshots/setup-2v2.png)
 2. **Teams** — put the players into pairs and give the teams names. Leave anyone
    who didn't turn up off the teams.
+
+   ![Teams tab with eight named teams](docs/screenshots/teams.png)
 3. **On the Riftbound page, drop each team's teammate** so only one player per
    team — the captain — is left. Either teammate will do.
 
@@ -261,6 +278,8 @@ Pick **2v2** when the app asks.
 5. Captains report the winner on their phones as usual, and it turns green in the
    app by itself (you can also tap it). **Type both teams' points** — the TV
    leaderboard ranks on points.
+
+   ![Round tab on a 2v2 night: one match won and scored, one still playing](docs/screenshots/round-2v2.png)
 6. When the Riftbound page pairs the next round, it simply appears.
 
 If the app says **"Not on any team"**, a player who was paired isn't on a team in
@@ -274,6 +293,8 @@ paired, so it doesn't sit there at 0 points all night.
 
 The leaderboard on the TV ranks on points, while the Riftbound page pairs on wins
 and losses, so the two orders won't always match. That is expected.
+
+![The TV leaderboard: team names, both players with their legends, record and points](docs/screenshots/tv-standings.png)
 
 ### An unofficial 2v2 night
 
@@ -290,6 +311,8 @@ for both — so the teammates who were dropped on the Riftbound page still have 
 Anything not finished yet says **not reported** rather than showing a loss, so you
 can see at a glance what is still outstanding.
 
+![Results tab listing every player A to Z with their win or loss](docs/screenshots/results.png)
+
 **Copy as text** puts the whole list on your clipboard if you would rather paste
 it somewhere.
 
@@ -305,6 +328,8 @@ Every night you have finished and archived, newest first. **Click one to open
 it** to see the **top 8** for that night, and the **legend meta**: a ring showing
 the split between domains, and how many players brought each legend.
 
+![An archived night opened, with its legend meta ring and legend counts](docs/screenshots/stats-events.png)
+
 It only counts legends you picked for players on the **Setup** tab, so pick them
 as people sit down if you want the meta to be complete.
 
@@ -314,6 +339,8 @@ A running record for everyone who has ever played at your shop: matches won and
 lost, win rate, how many nights they have turned up to, how many they have
 won, and the legends they usually bring. The bar beside each name is how many matches they
 have played, with the filled part being the share they won.
+
+![Player records: lifetime win-loss, nights played and won, and usual legend](docs/screenshots/stats-players.png)
 
 It fills in by itself — every time you use **Finish & archive event**, that
 night's results get added to everyone's record. Both players on a 2v2 team get
