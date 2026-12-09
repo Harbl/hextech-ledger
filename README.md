@@ -302,16 +302,17 @@ Two halves, with a switch at the top.
 ### Events
 
 Every night you have finished and archived, newest first. **Click one to open
-it** to see the **top 8** for that night.
+it** to see the **top 8** for that night, and the **legend meta**: a ring showing
+the split between domains, and how many players brought each legend.
 
-Which legends people played isn't kept once a night is archived. Riot's rules
-for apps like this don't allow storing that.
+It only counts legends you picked for players on the **Setup** tab, so pick them
+as people sit down if you want the meta to be complete.
 
 ### Players
 
 A running record for everyone who has ever played at your shop: matches won and
-lost, win rate, how many nights they have turned up to, and how many they have
-won. The bar beside each name is how many matches they
+lost, win rate, how many nights they have turned up to, how many they have
+won, and the legends they usually bring. The bar beside each name is how many matches they
 have played, with the filled part being the share they won.
 
 It fills in by itself — every time you use **Finish & archive event**, that

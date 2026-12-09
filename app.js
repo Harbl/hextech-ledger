@@ -78,21 +78,8 @@ const reported = p => p.b === null
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? purgeMeta({ ...blank(), ...JSON.parse(raw) }) : blank();
+    return raw ? { ...blank(), ...JSON.parse(raw) } : blank();
   } catch { return blank(); }
-}
-
-// Riot's developer terms forbid *retaining* metagame-defining data, not just
-// publishing it -- play rates and win rates for decks and cards. A Legend is a
-// deck's defining card, so nothing keyed to one is archived any more. Archives
-// written before that rule are stripped here rather than left sitting in
-// localStorage, because stopping recording is not the same as not retaining.
-function purgeMeta(s) {
-  for (const ev of s.archive || []) {
-    (ev.players || []).forEach(p => { delete p.legend; });
-    (ev.standings || []).forEach(r => { delete r.legends; });
-  }
-  return s;
 }
 
 function save(broadcast = true) {
@@ -608,16 +595,77 @@ function renderResults() {
 
 // ----------------------------------------------------------------- stats
 //
-// The Stats tab is split in two because the halves work on different
-// time-scales: an archived night stands on its own, player records only mean
-// anything across nights.
+// Legend meta belongs to a single night -- what people brought that week -- so
+// it is computed per archived event rather than pooled. Player records are the
+// opposite: they only mean anything across events. The Stats tab is split in two
+// for exactly that reason.
 //
-// There is deliberately no Legend or domain breakdown in here. Riot's developer
-// terms forbid publishing or retaining metagame-defining data -- play rates and
-// win rates for decks and cards -- and a Legend is a deck's defining card, so
-// counting who brought what is precisely the prohibited thing. Legends are still
-// picked per player and shown on the live leaderboard; they are never counted,
-// never exported and never archived. See purgeMeta().
+// (Removed 2026-10 under Riot's developer API terms, restored 2026-12: the app
+// uses no Riot API, and these are the shop's own records of what was played.)
+
+function eventMeta(ev) {
+  const byLegend = {}, byDomain = {};
+  for (const s of ev.standings || [])
+    (s.legends || []).forEach(n => {
+      if (!n) return;
+      byLegend[n] = (byLegend[n] || 0) + 1;
+      const d = legendOf(n)?.domains?.[0] || 'Colorless';
+      byDomain[d] = (byDomain[d] || 0) + 1;
+    });
+  const legendRows = Object.entries(byLegend).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const domainRows = Object.entries(byDomain).sort((a, b) => b[1] - a[1]);
+  return { legendRows, domainRows, total: legendRows.reduce((n, [, c]) => n + c, 0) };
+}
+
+// A donut, because domain share is part-to-whole at a glance and there are only
+// ever seven domains. Every segment is labelled beside the ring: the domain hues
+// are fixed by the game, so colour alone is never asked to carry identity.
+// Segments are separated by a gap the width of the page background, not a stroke.
+const TAU = Math.PI * 2;
+function donut(rows, total, size = 132) {
+  const r = size / 2, ring = size * 0.17, mid = r - ring / 2;
+  const gap = total > 1 ? 0.022 : 0;                    // radians of surface between segments
+  const arc = (from, to) => {
+    const pt = a => [r + mid * Math.cos(a - Math.PI / 2), r + mid * Math.sin(a - Math.PI / 2)];
+    const [x1, y1] = pt(from), [x2, y2] = pt(to);
+    return `M${x1.toFixed(2)} ${y1.toFixed(2)} A${mid} ${mid} 0 ${to - from > Math.PI ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+  };
+  let at = 0;
+  const segs = rows.map(([name, count]) => {
+    const span = (count / total) * TAU;
+    const d = arc(at + gap / 2, at + span - gap / 2);
+    at += span;
+    // A single domain would otherwise draw a zero-length arc, so close the ring.
+    return rows.length === 1
+      ? `<circle cx="${r}" cy="${r}" r="${mid}" fill="none" stroke="${DOMAIN_COLOR[name] || DOMAIN_COLOR.Colorless}" stroke-width="${ring}"/>`
+      : `<path d="${d}" fill="none" stroke="${DOMAIN_COLOR[name] || DOMAIN_COLOR.Colorless}" stroke-width="${ring}" stroke-linecap="butt"/>`;
+  }).join('');
+  return `<svg class="donut" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img"
+    aria-label="Domain split: ${rows.map(([n, c]) => `${n} ${c}`).join(', ')}">
+    <circle cx="${r}" cy="${r}" r="${r - ring / 2}" fill="none" stroke="var(--line)" stroke-width="1"/>
+    ${segs}
+    <text x="${r}" y="${r - 2}" class="donut-num">${total}</text>
+    <text x="${r}" y="${r + 15}" class="donut-cap">legends</text>
+  </svg>`;
+}
+
+function metaPanel(ev) {
+  const { legendRows, domainRows, total } = eventMeta(ev);
+  if (!total) return '<p class="sub">No legends were recorded for this night.</p>';
+  const top = legendRows[0][1];
+  return `<div class="meta-grid">
+    <div class="meta-donut">
+      ${donut(domainRows, total)}
+      <ul class="key">${domainRows.map(([n, c]) => `<li>
+        <i class="legend-chip" style="background:${DOMAIN_COLOR[n] || DOMAIN_COLOR.Colorless}"></i>
+        <span class="grow">${esc(n)}</span><b>${c}</b></li>`).join('')}</ul>
+    </div>
+    <ul class="bars">${legendRows.map(([n, c]) => `<li>
+      <span class="bar-name"><i class="legend-chip" style="background:${legendColor(n)}"></i>${esc(shortLegend(n))}</span>
+      <span class="bar-track"><i style="width:${(c / top) * 100}%"></i></span>
+      <b>${c}</b></li>`).join('')}</ul>
+  </div>`;
+}
 
 function eventPanel(ev, i) {
   const top8 = (ev.standings || []).slice(0, 8);
@@ -629,6 +677,8 @@ function eventPanel(ev, i) {
       <span class="sub">${s.w}-${s.l}${s.d ? `-${s.d}` : ''}</span>
       <b class="gp">${s.gp ?? 0}</b>
     </li>`).join('') || '<li class="sub">No standings saved.</li>'}</ol>
+    <h3>Legend meta that night</h3>
+    ${metaPanel(ev)}
     <div class="row">
       <button class="ghost sm" data-del-archive="${i}">Delete this event</button>
     </div>
@@ -655,14 +705,19 @@ function renderStats() {
   $('#hist-count').textContent = hist.length ? `(${hist.length})` : '';
   $('#btn-export-history').disabled = !hist.length;
   const most = Math.max(1, ...hist.map(e => e.played));
-  $('#hist-list').innerHTML = hist.length ? hist.map(e => `
-    <li>
+  $('#hist-list').innerHTML = hist.length ? hist.map(e => {
+    const tops = topLegends(e);
+    return `<li>
       <span class="grow"><b>${esc(e.name)}</b><br>
         <span class="sub">${e.w}-${e.l}${e.d ? `-${e.d}` : ''} &middot; ${(e.winPct * 100).toFixed(0)}% &middot;
         ${e.events} night${e.events === 1 ? '' : 's'}${e.wins ? ` &middot; ${e.wins} won` : ''}</span></span>
       <span class="bar-track wins" title="${e.w} of ${e.played} matches won">
         <i style="width:${(e.played / most) * 100}%"><em style="width:${e.winPct * 100}%"></em></i></span>
-    </li>`).join('') : '<li class="sub">Nothing yet — finish and archive a night and everyone who played shows up here.</li>';
+      <span class="sub legends">${tops.length
+        ? tops.map(n => `<i class="legend-chip" style="background:${legendColor(n)}"></i>${esc(shortLegend(n))}`).join(' ')
+        : 'no legend recorded'}</span>
+    </li>`;
+  }).join('') : '<li class="sub">Nothing yet — finish and archive a night and everyone who played shows up here.</li>';
 }
 
 // ------------------------------------------------------- round results
@@ -880,13 +935,13 @@ function finishEvent() {
   state.archive.unshift({
     date: Date.now(),
     name: state.name,
-    players: state.players.map(p => ({ name: p.name })),
+    players: state.players.map(p => ({ name: p.name, legend: p.legend || null })),
     teams: playedTeams().map(t => ({ name: t.name, players: t.players.map(id => player(id)?.name ?? '?') })),
     rounds: state.rounds.length,
-    // No legend is written here, by design -- see purgeMeta().
     standings: final.map((s, i) => ({
       place: i + 1, name: s.team.name,
       players: s.team.players.map(id => player(id)?.name ?? '?'),
+      legends: s.team.players.map(id => player(id)?.legend || null),
       w: s.w, l: s.l, d: s.d, pts: s.pts, gp: s.gp,
     })),
     matches: state.rounds.flatMap(r => r.pairings.filter(reported).map(p => ({
@@ -981,7 +1036,7 @@ function playerResults() {
       const p = player(id);
       if (!p) continue;
       rows.push({
-        player: p.name, team: t.name,
+        player: p.name, team: t.name, legend: p.legend || '',
         w: r.w, l: r.l, d: r.d, matchPoints: r.pts, gamePoints: r.gp,
       });
     }
@@ -990,9 +1045,9 @@ function playerResults() {
 }
 
 function playerResultsCSV() {
-  const head = ['player', 'team', 'wins', 'losses', 'draws', 'match_points', 'game_points'];
+  const head = ['player', 'team', 'legend', 'wins', 'losses', 'draws', 'match_points', 'game_points'];
   const rows = playerResults().map(r =>
-    [r.player, r.team, r.w, r.l, r.d, r.matchPoints, r.gamePoints]);
+    [r.player, r.team, r.legend, r.w, r.l, r.d, r.matchPoints, r.gamePoints]);
   return [head, ...rows]
     .map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
 }
@@ -1011,10 +1066,12 @@ function playerHistory() {
         const name = String(raw || '').trim();
         if (!name || name === '?') return;
         const k = name.toLowerCase();
-        const e = by.get(k) || { name, events: 0, w: 0, l: 0, d: 0, gp: 0, wins: 0, last: 0 };
+        const e = by.get(k) || { name, events: 0, w: 0, l: 0, d: 0, gp: 0, wins: 0, legends: {}, last: 0 };
         e.events++;
         e.w += s.w || 0; e.l += s.l || 0; e.d += s.d || 0; e.gp += s.gp || 0;
         if (s.place === 1) e.wins++;                       // nights finished in first
+        const legend = (s.legends || [])[i];
+        if (legend) e.legends[legend] = (e.legends[legend] || 0) + 1;
         e.last = Math.max(e.last, ev.date || 0);
         by.set(k, e);
       });
@@ -1026,21 +1083,24 @@ function playerHistory() {
   }).sort((a, b) => b.w - a.w || b.winPct - a.winPct || a.name.localeCompare(b.name));
 }
 
+// Most-played first, so the chip reads as "what this player brings".
+const topLegends = e => Object.entries(e.legends).sort((a, b) => b[1] - a[1]).map(([n]) => n);
+
 function playerHistoryCSV() {
-  const head = ['player', 'events', 'matches', 'wins', 'losses', 'draws', 'win_pct', 'game_points', 'event_wins'];
+  const head = ['player', 'events', 'matches', 'wins', 'losses', 'draws', 'win_pct', 'game_points', 'event_wins', 'legends'];
   const rows = playerHistory().map(e =>
-    [e.name, e.events, e.played, e.w, e.l, e.d, (e.winPct * 100).toFixed(1), e.gp, e.wins]);
+    [e.name, e.events, e.played, e.w, e.l, e.d, (e.winPct * 100).toFixed(1), e.gp, e.wins, topLegends(e).join(' / ')]);
   return [head, ...rows]
     .map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
 }
 
 function toCSV() {
-  const rows = [['event', 'date', 'place', 'team', 'players',
+  const rows = [['event', 'date', 'place', 'team', 'players', 'legends',
     'game_points', 'wins', 'losses', 'draws', 'match_points']];
   for (const ev of state.archive)
     for (const s of ev.standings)
       rows.push([ev.name, new Date(ev.date).toISOString().slice(0, 10), s.place, s.name,
-        s.players.join(' & '),
+        s.players.join(' & '), (s.legends || []).filter(Boolean).join(' & '),
         s.gp ?? '', s.w, s.l, s.d, s.pts]);
   return rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
 }

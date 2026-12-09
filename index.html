@@ -222,8 +222,8 @@
   </section>
 
   <!-- STATS -->
-  <!-- Two different time-scales, so two sub-tabs: a finished night stands on its
-       own, player records only mean anything across nights. -->
+  <!-- Two different time-scales, so two sub-tabs: legend meta is what people
+       brought on one night, player records only mean anything across nights. -->
   <section data-panel="stats" hidden>
     <nav class="subtabs">
       <button data-sub="events" class="on">Events</button>
@@ -232,16 +232,17 @@
 
     <div data-subpanel="events">
       <h2>Event history <span id="archive-count" class="count"></span></h2>
-      <p class="hint">Open a night to see its top 8.</p>
+      <p class="hint">Open a night to see its top 8 and the legend meta for that
+        night alone.</p>
       <ul id="archive-list" class="list"></ul>
     </div>
 
     <div data-subpanel="players" hidden>
       <h2>Player records <span id="hist-count" class="count"></span></h2>
       <p class="hint">Everyone who has played a night you finished and archived,
-        with their lifetime record. Both team-mates get their team's result, the
-        same as the reporting list. The bar shows matches played, filled by the
-        share they won.</p>
+        with their lifetime record and the legends they bring. Both team-mates
+        get their team's result, the same as the reporting list. The bar shows
+        matches played, filled by the share they won.</p>
       <div class="row">
         <button id="btn-export-history" class="ghost">Export player records (CSV)</button>
       </div>

@@ -27,7 +27,7 @@ completely.
   so anonymously, exactly as a logged-out visitor would. Nobody's Riot session
   is used, even if they're logged in to Riot in the same browser.
 - **It never writes anything to Riot.** It only *reads* a public event page.
-  Results are still entered on playriftbound.com by staff, in Riot's own site.
+  Results are still reported on playriftbound.com, in Riot's own site.
 
 ## What leaves the computer
 
@@ -35,7 +35,7 @@ Exactly two kinds of request, and nothing else:
 
 | When | Goes to | What is sent | What comes back |
 |---|---|---|---|
-| Staff press **Import signups** | `playriftbound.com` | The event number typed in, nothing else | The same public event page anyone can view |
+| Staff press **Import signups** or **Refresh from Riftbound**, and once a minute during an official night | `playriftbound.com` | The event number typed in, nothing else | The same public event page anyone can view |
 | A player's Legend is picked | `cmsassets.rgpub.io` (Riot's image server) | A request for that card's picture | The card picture |
 
 There is **no analytics, no tracking, no advertising, no crash reporting,
@@ -51,15 +51,13 @@ Everything the app remembers lives in **that computer's web browser storage**
 
 - player and team names for the current event, and an archive of past events
 - scores, pairings and standings
+- the Legend each player was entered with, if staff picked one, for the shop's
+  own stats on which Legends get played
 - the shop's name, logo and display settings
 
 It's never uploaded anywhere. Staff can save or restore it by hand with the
 backup buttons, which write and read a file they choose. Clearing the browser's
 site data deletes it.
-
-By design, it does **not** keep which Legend or deck anyone played once an event
-is finished. Riot's developer terms forbid collecting that kind of play-rate
-data, so the app deletes it.
 
 ## The local server
 
@@ -99,7 +97,7 @@ before packaging. Its licence is included as `node\LICENSE`.
 - **Not an independent audit.** This is a review of the app's source code, done
   while it was being built. The code is plain readable text and nothing is
   hidden or scrambled, so anyone technical can confirm it.
-- **Riot can change their site.** If they do, signup import may stop working until
+- **Riot can change their site.** If they do, signup import and pairings may stop working until
   the app is updated. That makes it fail safely, but it doesn't add risk.
 
 ---
