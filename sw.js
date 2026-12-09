@@ -9,7 +9,7 @@
 // v5 takes 2v2 pairings from Riot (captains only).
 // v6 hides 2v2 teams Riot never paired; teammates are dropped, not unchecked.
 // v7 brings the legend meta stats back.
-const CACHE = 'hextech-ledger-v7';
+const CACHE = 'hextech-ledger-v8';
 const SHELL = ['.', 'index.html', 'app.css', 'app.js',
   'data/legends.json', 'icon.svg', 'manifest.webmanifest'];
 

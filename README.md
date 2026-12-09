@@ -319,8 +319,10 @@ It fills in by itself — every time you use **Finish & archive event**, that
 night's results get added to everyone's record. Both players on a 2v2 team get
 the team's result.
 
-Nights you never finish and archive don't count, and neither do 1v1 nights the
-Riftbound page was running, since it keeps those results rather than the app.
+Nights you never finish and archive don't count. For a 1v1 night the Riftbound
+page was running, Finish & archive saves the final standings from that page, so
+those count too. Pick legends on the Setup tab during the night if you want them
+in the meta.
 
 **Export player records (CSV)** saves the whole table as a spreadsheet.
 
@@ -410,8 +412,7 @@ would rather not be asked, use **Settings → Use Downloads**.
 
 **Someone's missing from Player records**
 
-Only nights you finished with **Finish & archive event** are counted, and 1v1
-nights run from the Riftbound page aren't counted at all. A player also has to be
+Only nights you finished with **Finish & archive event** are counted. A player also has to be
 spelled the same way each night to be recognised as the same person.
 
 **The Results tab says "not reported" for someone**

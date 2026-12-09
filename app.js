@@ -675,7 +675,7 @@ function eventPanel(ev, i) {
       <span class="pl">${s.place}</span>
       <span class="grow"><b>${esc(s.name)}</b><br><span class="sub">${esc((s.players || []).join(' & '))}</span></span>
       <span class="sub">${s.w}-${s.l}${s.d ? `-${s.d}` : ''}</span>
-      <b class="gp">${s.gp ?? 0}</b>
+      <b class="gp">${s.gp ?? s.pts ?? 0}</b>
     </li>`).join('') || '<li class="sub">No standings saved.</li>'}</ol>
     <h3>Legend meta that night</h3>
     ${metaPanel(ev)}
@@ -929,10 +929,31 @@ function applyTeamFeed(feed) {
 
 // ---------------------------------------------------------------- archive
 
+// An official 1v1 scores nothing here, so its record is Riot's standings with
+// each player's legend matched on name. No game points (gp null) and no matches.
+function mirrorRecord() {
+  const legendBy = Object.fromEntries(state.players.map(p => [p.name.trim().toLowerCase(), p.legend || null]));
+  const final = state.uvsStandings || [];
+  return {
+    date: Date.now(),
+    name: state.name,
+    players: final.map(s => ({ name: s.name, legend: legendBy[s.name.trim().toLowerCase()] ?? null })),
+    teams: final.map(s => ({ name: s.name, players: [s.name] })),
+    rounds: state.uvsRound,
+    standings: final.map((s, i) => ({
+      place: s.rank ?? i + 1, name: s.name, players: [s.name],
+      legends: [legendBy[s.name.trim().toLowerCase()] ?? null],
+      w: s.w, l: s.l, d: s.d, pts: s.pts, gp: null,
+    })),
+    matches: [],
+  };
+}
+
 function finishEvent() {
-  if (!state.teams.length) return msg('#danger-msg', 'Nothing to archive yet.', 'err');
-  const final = standings();
-  state.archive.unshift({
+  if (state.uvsMode ? !state.uvsStandings?.length : !state.teams.length)
+    return msg('#danger-msg', 'Nothing to archive yet.', 'err');
+  const final = state.uvsMode ? [] : standings();
+  state.archive.unshift(state.uvsMode ? mirrorRecord() : {
     date: Date.now(),
     name: state.name,
     players: state.players.map(p => ({ name: p.name, legend: p.legend || null })),
@@ -1377,7 +1398,12 @@ if (!isDisplay) {
     save();
   });
 
-  $('#btn-finish').onclick = () => { if (confirm('Archive this event and start fresh?')) finishEvent(); };
+  $('#btn-finish').onclick = async () => {
+    if (!confirm('Archive this event and start fresh?')) return;
+    // A mirrored night archives Riot's standings, so take the latest ones.
+    if (state.uvsMode && state.eventId) try { applyUvs(await fetchUvs(state.eventId)); } catch { /* archive what we have */ }
+    finishEvent();
+  };
   $('#btn-reset').onclick = () => {
     if (!confirm('Erase the current event? Archived events are kept.')) return;
     Object.assign(state, blank(), { archive: state.archive, mode: state.mode, manual: state.manual, uvsMode: state.uvsMode, ...venue() });
